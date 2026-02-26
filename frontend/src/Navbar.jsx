@@ -14,6 +14,12 @@ function Navbar() {
             <Link to="/" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>🏠 Home</Link>
             <Link to="/inventory" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>📚 View Inventory</Link>
             <Link to="/add" style={{ color: 'white', textDecoration: 'none', fontWeight: 'bold' }}>➕ Add New Book</Link>
+            <li>
+                <NavLink to="/magazines">Magazines</NavLink>
+            </li>
+            <li>
+                <NavLink to="/add-magazine">Add Magazine</NavLink>
+            </li>
         </nav>
     );
 }

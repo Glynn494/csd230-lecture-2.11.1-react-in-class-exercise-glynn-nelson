@@ -6,8 +6,11 @@ import Home from './Home'
 import Book from './Book'
 import BookForm from './BookForm'
 import './App.css'
+import Magazine from "./Magazine";
+import MagazineForm from "./MagazineForm";
 
 function App() {
+    const [magazines, setMagazines] = useState([]);
     const [books, setBooks] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -19,6 +22,12 @@ function App() {
                 setBooks(data);
                 setLoading(false);
             });
+    }, []);
+
+    useEffect(() => {
+        fetch("/api/magazines")
+            .then(res => res.json())
+            .then(data => setMagazines(data));
     }, []);
 
     const handleAddBook = (newBook) => {
@@ -44,6 +53,41 @@ function App() {
                 setBooks(books.map(b => (b.id === id ? savedBook : b)));
             });
     };
+
+    function addMagazine(magazine) {
+        fetch("/api/magazines", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(magazine)
+        })
+            .then(res => res.json())
+            .then(newMagazine =>
+                setMagazines([...magazines, newMagazine])
+            );
+    }
+
+    function deleteMagazine(id) {
+        fetch(`/api/magazines/${id}`, { method: "DELETE" })
+            .then(() =>
+                setMagazines(magazines.filter(m => m.id !== id))
+            );
+    }
+
+    function updateMagazine(updatedMagazine) {
+        fetch(`/api/magazines/${updatedMagazine.id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(updatedMagazine)
+        })
+            .then(res => res.json())
+            .then(returnedMagazine =>
+                setMagazines(
+                    magazines.map(m =>
+                        m.id === returnedMagazine.id ? returnedMagazine : m
+                    )
+                )
+            );
+    }
 
     if (loading) return <h2>Loading...</h2>;
 
@@ -74,6 +118,25 @@ function App() {
                         <BookForm onBookAdded={handleAddBook} />
                     </div>
                 } />
+
+                <Route
+                    path="/magazines"
+                    element={
+                        magazines.map(magazine => (
+                            <Magazine
+                                key={magazine.id}
+                                magazine={magazine}
+                                onDelete={deleteMagazine}
+                                onUpdate={updateMagazine}
+                            />
+                        ))
+                    }
+                />
+
+                <Route
+                    path="/add-magazine"
+                    element={<MagazineForm addMagazine={addMagazine} />}
+                />
             </Routes>
         </div>
     )
